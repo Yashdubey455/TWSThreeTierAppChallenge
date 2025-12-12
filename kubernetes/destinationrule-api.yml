@@ -1,0 +1,11 @@
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: api-disable-mtls
+  namespace: three-tier
+spec:
+  host: api
+  trafficPolicy:
+    tls:
+      mode: DISABLE
+

@@ -1,0 +1,41 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: frontend-service
+  namespace: three-tier
+spec:
+  hosts:
+    - "*"
+  gateways:
+    - frontend-gateway
+  http:
+    # 0️⃣ Health Check rule for AWS ELB
+    - match:
+        - uri:
+            exact: /healthz/ready
+      route:
+        - destination:
+            host: istio-ingressgateway.istio-system.svc.cluster.local
+            port:
+              number: 15021
+
+    # 1️⃣ API service
+    - match:
+        - uri:
+            prefix: /api
+      route:
+        - destination:
+            host: api.three-tier.svc.cluster.local
+            port:
+              number: 3500
+
+    # 2️⃣ Frontend route  
+    - match:
+        - uri:
+            prefix: /
+      route:
+        - destination:
+            host: frontend.three-tier.svc.cluster.local
+            port:
+              number: 80
+
